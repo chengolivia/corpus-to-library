@@ -1,0 +1,91 @@
+group_num,category,doc_id,title_check
+1,True duplicate,doc_4f5d993d-bb7,A Companion to Henry of Ghent
+1,True duplicate,doc_bf2a52df-7f1,A Companion to Henry of Ghent
+2,True duplicate,doc_437f9f88-1cf,A Kant Dictionary
+2,True duplicate,doc_ddfc22ca-f70,A Kant Dictionary
+2,True duplicate,doc_1946986d-0e3,A Kant Dictionary
+3,True duplicate,doc_9ba6b997-c91,A Spirit of Trust
+3,True duplicate,doc_e6545b69-61d,A Spirit of Trust
+3,True duplicate,doc_c1a85a9b-0de,A Spirit of Trust
+4,True duplicate,doc_e8d649da-1e5,"Action, Emotion and Will"
+4,True duplicate,doc_e2f07329-4ad,"Action, Emotion and Will"
+4,True duplicate,doc_2ae5b18d-6a7,"Action, Emotion and Will"
+4,True duplicate,doc_960d0c57-e5f,"Action, Emotion and Will"
+4,True duplicate,doc_4bb43b32-78f,"Action, Emotion and Will"
+5,True duplicate,doc_f6f6b5c1-b45,"Angels, Matter, and Haecceity: Scholastic Topoi for Leibnizian Individuation"
+5,True duplicate,doc_8a1a9a7b-5c3,"Angels, Matter, and Haecceity: Scholastic Topoi for Leibnizian Individuation"
+5,True duplicate,doc_d1d5e252-ce3,"Angels, Matter, and Haecceity: Scholastic Topoi for Leibnizian Individuation"
+6,Chapter in a book,doc_5ed7c9c2-b49,Das Prinzip Handlung in der Philosophie Kants
+6,Chapter in a book,doc_116fdb95-09d,Das Prinzip Handlung in der Philosophie Kants
+6,Chapter in a book,doc_905c0586-a53,Das Prinzip Handlung in der Philosophie Kants
+6,Chapter in a book,doc_54ccd5cc-e26,Das Prinzip Handlung in der Philosophie Kants
+6,Chapter in a book,doc_81625c33-b8f,Das Prinzip Handlung in der Philosophie Kants
+6,Chapter in a book,doc_a81c0ad0-068,Das Prinzip Handlung in der Philosophie Kants
+6,Chapter in a book,doc_7ddcb0cb-497,Das Prinzip Handlung in der Philosophie Kants
+6,Chapter in a book,doc_e5ad2507-ab8,Das Prinzip Handlung in der Philosophie Kants
+7,Chapter in a book,doc_e7e552b7-c3e,Das geschriebene Werk
+7,Chapter in a book,doc_d811582f-7a7,Das geschriebene Werk
+7,Chapter in a book,doc_ff6f7d37-55b,Das geschriebene Werk
+7,Chapter in a book,doc_b84bafe8-e43,Das geschriebene Werk
+7,Chapter in a book,doc_0ff91311-e95,Das geschriebene Werk
+7,Chapter in a book,doc_8783d7ce-c23,Das geschriebene Werk
+8,Chapter in a book,doc_2368c71f-086,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_a9b9ed57-a36,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_eea86e1c-86f,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_230da324-a8a,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_45266607-ff2,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_d815677e-ca0,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_a521b562-66d,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_011487d1-f5f,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_17577153-227,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_e3452cbb-c2d,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_414c81c6-acd,Encyclopedia of the Philosophical Sciences in Basic Outline
+8,Chapter in a book,doc_c24905a3-135,"Encyclopedia of the Philosophical Sciences in Basic Outline, Part 1, Science of Logic"
+8,Chapter in a book,doc_79b0e6c3-8d1,"Encyclopedia of the Philosophical Sciences in Basic Outline, Part 1, Science of Logic"
+9,Chapter in a book,doc_21811803-d6d,Essay on a New Theory of The Human Capacity for Representation
+9,Chapter in a book,doc_73f71ee9-2d4,Essay on a New Theory of the Human Capacity for Representation
+9,Chapter in a book,doc_6fd0580f-13d,Essay on a New Theory of the Human Capacity for Representation
+9,Chapter in a book,doc_e23e9b2d-6f3,Essay on a New Theory of the Human Capacity for Representation
+9,Chapter in a book,doc_3fbbdde7-fb4,Essay on a New Theory of the Human Capacity for Representation
+9,Chapter in a book,doc_57606970-dcb,Essay on a New Theory of the Human Capacity for Representation
+10,Chapter in a book,doc_03c2d29c-fef,Locke's Metaphysics
+10,Chapter in a book,doc_855ec67e-f59,Locke's Metaphysics
+10,Chapter in a book,doc_e85889a1-9ef,Locke's Metaphysics
+10,Chapter in a book,doc_fee8d050-125,Locke's Metaphysics
+10,Chapter in a book,doc_1ee4e6f5-090,Locke's Metaphysics
+10,Chapter in a book,doc_0b3a137c-e68,Locke's Metaphysics
+10,Chapter in a book,doc_96a871fa-2b4,Locke's Metaphysics
+10,Chapter in a book,doc_ea81b268-201,Locke's Metaphysics
+11,"Non match (e.g., similarly titled works)",doc_3f593b97-b95,Descartes
+11,"Non match (e.g., similarly titled works)",doc_d7911aa7-a92,Descartes
+11,"Non match (e.g., similarly titled works)",doc_12342b1a-3aa,Descartes
+11,"Non match (e.g., similarly titled works)",doc_f7370862-94a,Descartes
+11,"Non match (e.g., similarly titled works)",doc_80a0ca69-136,Descartes
+11,"Non match (e.g., similarly titled works)",doc_b03aee8a-950,Descartes
+11,"Non match (e.g., similarly titled works)",doc_7c2cf812-4eb,Descartes
+11,"Non match (e.g., similarly titled works)",doc_ef117378-e2a,Descartes
+11,"Non match (e.g., similarly titled works)",doc_e95fe258-625,Descartes
+12,"Non match (e.g., similarly titled works)",doc_e00fab3b-40a,La Ciudad de Dios
+12,"Non match (e.g., similarly titled works)",doc_adb390d9-b20,La Ciudad de Dios
+13,"Non match (e.g., similarly titled works)",doc_66cbb91e-f1f,Obras completas
+13,"Non match (e.g., similarly titled works)",doc_8d3efc6e-c2a,Obras completas
+13,"Non match (e.g., similarly titled works)",doc_644bc32d-036,Obras completas
+13,"Non match (e.g., similarly titled works)",doc_f4abd71c-fa2,Obras completas
+13,"Non match (e.g., similarly titled works)",doc_66bf2151-40b,Obras completas
+14,Different edition,doc_8863af59-521,Obras
+14,Different edition,doc_0390fe56-805,Obras completas
+15,"Non match (e.g., similarly titled works)",doc_03c4a4d1-0fa,Obras de San Buenaventura
+15,"Non match (e.g., similarly titled works)",doc_9bdb80ac-633,Obras de San Buenaventura
+15,"Non match (e.g., similarly titled works)",doc_fc3f54a5-72e,Obras de San Buenaventura
+15,"Non match (e.g., similarly titled works)",doc_ae6db37d-133,Obras de San Buenaventura
+15,"Non match (e.g., similarly titled works)",doc_3d617ba0-ade,Obras de San Buenaventura
+16,Different edition,doc_b3ed04de-6c4,PHYSICS
+16,Different edition,doc_ca558059-885,PHYSICS
+17,"Non match (e.g., similarly titled works)",doc_016ba420-919,Philosophical Analysis in the Twentieth Century
+17,"Non match (e.g., similarly titled works)",doc_06054f77-38f,Philosophical Analysis in the Twentieth Century
+18,Different edition,doc_5c995a7c-d79,Disputaciones metafísicas
+18,Different edition,doc_f32d7287-430,DISPUTACIONES METAFÍSICAS
+19,Different edition,doc_9c9daaca-1be,Critique of Pure Reason
+19,Different edition,doc_1a7372ce-d80,Critique of Pure Reason
+20,Different edition,doc_7411a181-719,Discourse on Metaphysics
+20,Different edition,doc_47915099-d26,Discourse on Metaphysics
