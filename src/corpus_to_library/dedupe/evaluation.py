@@ -634,3 +634,279 @@ def plot_cluster_size_distribution(
     fig.savefig(png_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return pdf_path, png_path
+
+
+def plot_ablation_comparison(
+    ablation_df: pl.DataFrame,
+    out_dir: Path,
+    preview_png: Path | None = None,
+) -> Path:
+    """Generate 2-panel ablation comparison PDF (metrics + systems trade-off)."""
+    plt = _setup_matplotlib()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    rows = ablation_df.to_dicts()
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.4))
+
+    # Left panel: Grouped bar chart (Dup PW Precision, Chap PW Recall, Unrelated FMR)
+    short_labels = {
+        "Exact_Blocking_Only": "Exact\nOnly",
+        "MinHash_Only": "MinHash\nOnly",
+        "TFIDF_Only": "TF-IDF\nOnly",
+        "Exact + MinHash": "Exact +\nMinHash",
+        "Exact + TFIDF": "Exact +\nTF-IDF",
+        "All_Three_Union": "All-3\nUnion",
+    }
+    x = list(range(len(rows)))
+    w = 0.25
+    dup_p = [r["dup_pw_p"] for r in rows]
+    chap_r = [r["chap_pw_r"] for r in rows]
+    fmr_u = [r["fmr_unrelated"] for r in rows]
+
+    b1 = ax1.bar([i - w for i in x], dup_p, width=w, color="#2b5c8f", label="Dup PW Precision")
+    b2 = ax1.bar(x, chap_r, width=w, color="#2a9d8f", label="Chap PW Recall")
+    b3 = ax1.bar([i + w for i in x], fmr_u, width=w, color="#d1495b", label="Unrelated FMR")
+
+    for bars in (b1, b2, b3):
+        for bar in bars:
+            val = bar.get_height()
+            ax1.text(
+                bar.get_x() + bar.get_width() / 2,
+                val + 0.015,
+                f"{val:.3f}" if val < 0.999 else "1.00",
+                ha="center",
+                va="bottom",
+                fontsize=6.6,
+                rotation=90,
+            )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([short_labels.get(r["arm"], r["arm"]) for r in rows], fontsize=8.5)
+    ax1.set_ylim(0.0, 1.30)
+    ax1.set_ylabel("Rate / Score")
+    ax1.set_title("Pass-1 Ablation: Precision, Recall & False-Merge Rate")
+    ax1.grid(axis="y", alpha=0.25, linestyle="--")
+    ax1.legend(loc="upper center", frameon=True, ncol=3, fontsize=8.0)
+
+    # Right panel: Runtime vs Peak Memory, marker size scaled by Total Candidates
+    arm_colors = {
+        "Exact_Blocking_Only": "#6c757d",
+        "MinHash_Only": "#2b5c8f",
+        "TFIDF_Only": "#2a9d8f",
+        "Exact + MinHash": "#5c8ab8",
+        "Exact + TFIDF": "#d1495b",
+        "All_Three_Union": "#e9c46a",
+    }
+    label_offsets = {
+        "Exact_Blocking_Only": (10, 18),
+        "MinHash_Only": (-48, 32),
+        "TFIDF_Only": (-8, -32),
+        "Exact + MinHash": (10, 26),
+        "Exact + TFIDF": (22, -10),
+        "All_Three_Union": (-75, -24),
+    }
+
+    cands = [r["n_total_pairs"] for r in rows]
+    sizes = [60 + (c / max(cands)) * 260 for c in cands]
+
+    for r, sz in zip(rows, sizes):
+        arm = r["arm"]
+        rt = r["runtime_sec"]
+        mem = r["peak_memory_mb"]
+        ax2.scatter(
+            rt,
+            mem,
+            s=sz,
+            color=arm_colors.get(arm, "#2b5c8f"),
+            edgecolors="#222222",
+            linewidths=0.8,
+            alpha=0.9,
+            zorder=3,
+        )
+        dx, dy = label_offsets.get(arm, (8, 8))
+        ax2.annotate(
+            f"{arm}\n({r['n_total_pairs']:,} pairs)",
+            (rt, mem),
+            textcoords="offset points",
+            xytext=(dx, dy),
+            fontsize=7.5,
+            ha="left" if dx >= 0 else "center",
+            arrowprops={"arrowstyle": "-", "color": "#666666", "lw": 0.7, "shrinkA": 0, "shrinkB": 4},
+        )
+
+    ax2.set_xlim(-0.6, 10.2)
+    ax2.set_ylim(-45, 610)
+    ax2.set_xlabel("Wall-Clock Runtime (s)")
+    ax2.set_ylabel("Peak Traced Memory (MB)")
+    ax2.set_title("Systems Trade-off (Marker Size ∝ Candidate Pairs)")
+    ax2.grid(alpha=0.25, linestyle="--")
+
+    fig.tight_layout()
+    pdf_path = out_dir / "ablation_comparison.pdf"
+    fig.savefig(pdf_path, dpi=300, bbox_inches="tight")
+    if preview_png is not None:
+        fig.savefig(preview_png, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return pdf_path
+
+
+def plot_descartes_hub_schematic(
+    out_dir: Path,
+    preview_png: Path | None = None,
+) -> Path:
+    """Generate a compact star-graph schematic of the Descartes hub chaining failure."""
+    import math
+    from matplotlib.patches import FancyBboxPatch, Ellipse
+
+    plt = _setup_matplotlib()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    fig, ax = plt.subplots(figsize=(10.2, 5.8))
+    ax.set_xlim(-5.1, 5.35)
+    ax.set_ylim(-3.3, 3.3)
+    ax.axis("off")
+
+    # 6 merged nodes arranged on the left/top/bottom arc, 3 spared nodes on the right arc
+    merged_nodes = [
+        ("doc_12342b1a-3aa\nCottingham (ed., 1998)", 118),
+        ("doc_b03aee8a-950\nGaukroger (ed., 1980)", 152),
+        ("doc_80a0ca69-136\nGaukroger (auth., 1995)", 190),
+        ("doc_7c2cf812-4eb\nWilliams (2005, Rev. ed.)", 228),
+        ("doc_ef117378-e2a\nClarke (2006)", 265),
+        ("doc_f7370862-94a\nDoney (ed.)", 76),
+    ]
+    spared_nodes = [
+        ("doc_3f593b97-b95\nWilson (tr. Robles, 1990)\n[one_sided_translator]", 36),
+        ("doc_d7911aa7-a92\nRodis-Lewis (tr. Sancho, 1996)\n[one_sided_translator]", 0),
+        ("doc_e95fe258-625\nDicker (2013, 2nd ed.)\n[one_sided_later_edition]", -36),
+    ]
+
+    # Soft hull showing the collapsed FALSE cluster (hub + 6 merged nodes)
+    hull = Ellipse(
+        (-1.25, -0.05),
+        width=6.05,
+        height=5.45,
+        facecolor="#d1495b",
+        alpha=0.07,
+        edgecolor="#d1495b",
+        linestyle=":",
+        linewidth=1.3,
+        zorder=0,
+    )
+    ax.add_patch(hull)
+    ax.text(
+        -1.25,
+        2.88,
+        r"Collapsed into 1 TRUE_DUP component $\Rightarrow \binom{6}{2} = 15$ transitive false merges",
+        ha="center",
+        va="center",
+        fontsize=8.5,
+        color="#a32c3b",
+        fontweight="bold",
+    )
+
+    hub_xy = (0.0, 0.0)
+    rx, ry = 3.40, 2.12
+
+    def draw_box(xy, text, facecolor, edgecolor, textcolor="#1a1a1a", ls="-", lw=1.2, fs=7.6, pad_x=0.72, pad_y=0.30):
+        x0, y0 = xy
+        patch = FancyBboxPatch(
+            (x0 - pad_x, y0 - pad_y),
+            2 * pad_x,
+            2 * pad_y,
+            boxstyle="round,pad=0.06,rounding_size=0.10",
+            facecolor=facecolor,
+            edgecolor=edgecolor,
+            linestyle=ls,
+            linewidth=lw,
+            zorder=3,
+        )
+        ax.add_patch(patch)
+        ax.text(x0, y0, text, ha="center", va="center", fontsize=fs, color=textcolor, zorder=4)
+
+    # Draw edges and surrounding nodes
+    for label, deg in merged_nodes:
+        rad = math.radians(deg)
+        nx, ny = rx * math.cos(rad) - 0.15, ry * math.sin(rad)
+        ax.plot([hub_xy[0], nx], [hub_xy[1], ny], color="#d1495b", lw=1.7, linestyle="-", zorder=1)
+        t_lbl = 0.56 if abs(math.cos(rad)) > 0.7 else 0.55
+        mx, my = hub_xy[0] + t_lbl * (nx - hub_xy[0]), hub_xy[1] + t_lbl * (ny - hub_xy[1])
+        ax.text(
+            mx,
+            my,
+            "TRUE_DUP",
+            fontsize=6.3,
+            color="#a32c3b",
+            ha="center",
+            va="center",
+            bbox={"boxstyle": "round,pad=0.12", "facecolor": "white", "edgecolor": "none", "alpha": 0.9},
+            zorder=2,
+        )
+        draw_box((nx, ny), label, facecolor="#fdf2f3", edgecolor="#d1495b", pad_x=0.86, pad_y=0.25)
+
+    for label, deg in spared_nodes:
+        rad = math.radians(deg)
+        nx, ny = rx * math.cos(rad) + 0.35, ry * math.sin(rad)
+        ax.plot([hub_xy[0], nx], [hub_xy[1], ny], color="#6c757d", lw=1.3, linestyle="--", zorder=1)
+        t_lbl = 0.56 if abs(math.cos(rad)) > 0.8 else 0.54
+        mx, my = hub_xy[0] + t_lbl * (nx - hub_xy[0]), hub_xy[1] + t_lbl * (ny - hub_xy[1])
+        ax.text(
+            mx,
+            my,
+            "DIFF_EDITION",
+            fontsize=6.3,
+            color="#495057",
+            ha="center",
+            va="center",
+            bbox={"boxstyle": "round,pad=0.12", "facecolor": "white", "edgecolor": "none", "alpha": 0.9},
+            zorder=2,
+        )
+        draw_box(
+            (nx, ny),
+            label,
+            facecolor="#f4f6f8",
+            edgecolor="#6c757d",
+            textcolor="#495057",
+            ls="--",
+            lw=1.0,
+            fs=7.2,
+            pad_x=1.08,
+            pad_y=0.32,
+        )
+
+    # Center hub node on top
+    draw_box(
+        hub_xy,
+        "Unattributed Hub\ndoc_dd755e86-51f\ntitle: \"DESCARTES\"\nauthors=[], yr=None, edn=None",
+        facecolor="#fff6e5",
+        edgecolor="#d9822b",
+        lw=1.7,
+        fs=7.6,
+        pad_x=1.18,
+        pad_y=0.40,
+    )
+
+    ax.set_title(
+        "Transitive Chaining Failure in Group 11 (Descartes) via Exact-Title Blocking Hub",
+        fontsize=11,
+        pad=10,
+    )
+    ax.text(
+        0.0,
+        -2.92,
+        "Note: All 36 direct pairwise edges among the 9 Group 11 books are correctly classified NON_MATCH in Pass 2; "
+        "exact norm_title blocking introduces the hub.",
+        ha="center",
+        va="center",
+        fontsize=7.6,
+        color="#495057",
+        style="italic",
+    )
+
+    fig.tight_layout()
+    pdf_path = out_dir / "descartes_hub_schematic.pdf"
+    fig.savefig(pdf_path, dpi=300, bbox_inches="tight")
+    if preview_png is not None:
+        fig.savefig(preview_png, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return pdf_path

@@ -31,6 +31,8 @@ from corpus_to_library.dedupe.evaluation import (
     evaluate_candidate_set_pr,
     evaluate_clustering,
     load_ground_truth,
+    plot_ablation_comparison,
+    plot_descartes_hub_schematic,
     print_ground_truth_summary,
 )
 from corpus_to_library.dedupe.preprocessing import (
@@ -270,6 +272,8 @@ def run_ablation(
 
     md_text = _format_ablation_markdown(ablation_df, df.height)
     (results_dir / "ablation_summary.md").write_text(md_text, encoding="utf-8")
+    plot_ablation_comparison(ablation_df, results_dir)
+    plot_descartes_hub_schematic(results_dir)
     print()
     print(md_text)
     print(f"Saved ablation outputs to {results_dir.resolve()}")
