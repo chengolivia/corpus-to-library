@@ -296,6 +296,39 @@ def evaluate_clustering(
     }
 
 
+def evaluate_candidate_set_pr(
+    gt: GroundTruthData,
+    pairs_df: pl.DataFrame,
+) -> dict[str, float]:
+    """Measure Pass-1 candidate Precision and Recall for a full candidate pair set."""
+    gt_set = set(gt.doc_ids)
+    retrieved_gt: set[tuple[str, str]] = set()
+    for src, dst in pairs_df.filter(
+        pl.col("src").is_in(list(gt_set)) & pl.col("dst").is_in(list(gt_set))
+    ).select("src", "dst").iter_rows():
+        retrieved_gt.add((src, dst))
+
+    gold_dup = gt.pairs_by_category[CAT_TRUE_DUP]
+    gold_chap = gt.pairs_by_category[CAT_CHAPTERS]
+    gold_pos_all = gold_dup | gold_chap
+
+    tp_dup = len(retrieved_gt & gold_dup)
+    tp_chap = len(retrieved_gt & gold_chap)
+    tp_all = len(retrieved_gt & gold_pos_all)
+    fp_all = len(retrieved_gt - gold_pos_all)
+
+    dup_rec = tp_dup / len(gold_dup) if gold_dup else 0.0
+    chap_rec = tp_chap / len(gold_chap) if gold_chap else 0.0
+    cand_prec = tp_all / (tp_all + fp_all) if (tp_all + fp_all) > 0 else 0.0
+    cand_rec = tp_all / len(gold_pos_all) if gold_pos_all else 0.0
+    return {
+        "pass1_cand_dup_recall": dup_rec,
+        "pass1_cand_chap_recall": chap_rec,
+        "pass1_cand_prec": cand_prec,
+        "pass1_cand_rec": cand_rec,
+    }
+
+
 def evaluate_pass1_method_only(
     gt: GroundTruthData,
     classified_pairs: pl.DataFrame,

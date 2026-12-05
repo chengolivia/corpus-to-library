@@ -228,6 +228,22 @@ def _merge_blocking_and_method_pairs(
     return merged
 
 
+def _start_memory_trace() -> bool:
+    """Start tracemalloc if not already active; return True if started here."""
+    if tracemalloc.is_tracing():
+        return False
+    tracemalloc.start()
+    return True
+
+
+def _stop_memory_trace(started_here: bool) -> float:
+    """Return peak memory in MB and stop tracemalloc if started by this call."""
+    _, peak_bytes = tracemalloc.get_traced_memory()
+    if started_here:
+        tracemalloc.stop()
+    return peak_bytes / (1024 * 1024)
+
+
 def generate_minhash_candidates(
     df: pl.DataFrame,
     k: int = 3,
@@ -236,8 +252,9 @@ def generate_minhash_candidates(
     band_size: int | None = None,
     seed: int = DEFAULT_SEED,
     max_bucket_size: int = 200,
+    include_blocking: bool = True,
 ) -> CandidateResult:
-    """Run exact title blocking + MinHash/LSH candidate generation with telemetry."""
+    """Run MinHash/LSH candidate generation (optionally unioned with exact-title blocking)."""
     if band_size is not None and band_size * num_bands != num_hashes:
         raise ValueError(
             f"num_bands * band_size ({num_bands} * {band_size}) != num_hashes ({num_hashes})"
@@ -245,10 +262,14 @@ def generate_minhash_candidates(
     else:
         band_size = num_hashes // num_bands
 
-    tracemalloc.start()
+    owns_trace = _start_memory_trace()
     t0 = time.perf_counter()
 
-    blocking_pairs = exact_title_blocking(df, max_bucket_size=max_bucket_size)
+    blocking_pairs = (
+        exact_title_blocking(df, max_bucket_size=max_bucket_size)
+        if include_blocking
+        else pl.DataFrame(schema={"src": pl.String, "dst": pl.String})
+    )
 
     # Guard against null/empty titles: norm_text is already "" when norm_title is "".
     docs_lazy = df.select(
@@ -306,8 +327,7 @@ def generate_minhash_candidates(
     )
 
     runtime_sec = time.perf_counter() - t0
-    _, peak_bytes = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+    peak_memory_mb = _stop_memory_trace(owns_trace)
 
     config_name = f"MinHash_k{k}_b{num_bands}x{band_size}"
     return CandidateResult(
@@ -320,10 +340,11 @@ def generate_minhash_candidates(
             "band_size": band_size,
             "seed": seed,
             "max_bucket_size": max_bucket_size,
+            "include_blocking": include_blocking,
         },
         pairs_df=merged,
         runtime_sec=runtime_sec,
-        peak_memory_mb=peak_bytes / (1024 * 1024),
+        peak_memory_mb=peak_memory_mb,
         n_blocking_pairs=blocking_pairs.height,
         n_method_pairs=lsh_pairs.height,
         n_total_pairs=merged.height,
@@ -350,12 +371,17 @@ def generate_tfidf_candidates(
     tau: float = 0.6,
     ngram_mode: str = "char_3_5",
     max_bucket_size: int = 200,
+    include_blocking: bool = True,
 ) -> CandidateResult:
-    """Run exact title blocking + sparse TF-IDF cosine similarity (``X @ X.T``)."""
-    tracemalloc.start()
+    """Run sparse TF-IDF cosine similarity (``X @ X.T``), optionally unioned with blocking."""
+    owns_trace = _start_memory_trace()
     t0 = time.perf_counter()
 
-    blocking_pairs = exact_title_blocking(df, max_bucket_size=max_bucket_size)
+    blocking_pairs = (
+        exact_title_blocking(df, max_bucket_size=max_bucket_size)
+        if include_blocking
+        else pl.DataFrame(schema={"src": pl.String, "dst": pl.String})
+    )
 
     # Exclude empty norm_text rows so null-title documents never vectorize or collide.
     non_empty = df.filter(
@@ -424,17 +450,21 @@ def generate_tfidf_candidates(
         merged = merged.with_columns(pl.Series("similarity", sims_all, dtype=pl.Float64))
 
     runtime_sec = time.perf_counter() - t0
-    _, peak_bytes = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+    peak_memory_mb = _stop_memory_trace(owns_trace)
 
     config_name = f"TFIDF_{ngram_mode}_tau{tau:.1f}"
     return CandidateResult(
         method="TF-IDF",
         config_name=config_name,
-        params={"tau": tau, "ngram_mode": ngram_mode, "max_bucket_size": max_bucket_size},
+        params={
+            "tau": tau,
+            "ngram_mode": ngram_mode,
+            "max_bucket_size": max_bucket_size,
+            "include_blocking": include_blocking,
+        },
         pairs_df=merged,
         runtime_sec=runtime_sec,
-        peak_memory_mb=peak_bytes / (1024 * 1024),
+        peak_memory_mb=peak_memory_mb,
         n_blocking_pairs=blocking_pairs.height,
         n_method_pairs=tfidf_pairs.height,
         n_total_pairs=merged.height,

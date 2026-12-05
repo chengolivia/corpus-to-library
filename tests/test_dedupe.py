@@ -146,6 +146,21 @@ class TestMinHashAndTFIDF(unittest.TestCase):
         self.assertGreaterEqual(res_low.n_method_pairs, res_high.n_method_pairs)
         self.assertIn(("a", "b"), res_high.pairs_df.select("src", "dst").rows())
 
+        # Verify include_blocking=False omits blocking-only exact-title pairs below tau
+        df_blk = build_metadata_frame(
+            pl.DataFrame(
+                {
+                    "document_id": ["x", "y"],
+                    "title": ["Descartes", "Descartes"],
+                    "subtitle": ["An Intellectual Biography", "The Project of Pure Enquiry"],
+                    "authors": [["Stephen Gaukroger"], ["Bernard Williams"]],
+                    "pdf_name": ["x.pdf", "y.pdf"],
+                }
+            )
+        )
+        self.assertEqual(generate_tfidf_candidates(df_blk, tau=0.6, include_blocking=False).n_total_pairs, 0)
+        self.assertEqual(generate_tfidf_candidates(df_blk, tau=0.6, include_blocking=True).n_total_pairs, 1)
+
 
 class TestEdgeClassification(unittest.TestCase):
     def _doc(self, **kwargs) -> dict:
